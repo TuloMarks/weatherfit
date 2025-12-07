@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WeatherFit | Smart Style</title>
+    <style>
+        :root {
+            --primary: #2d3436;
+            --accent: #6c5ce7; /* Soft Purple */
+            --bg: #f9f9f9;
+            --card-bg: #ffffff;
+            --font: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: var(--font); }
+        body { background-color: var(--bg); color: var(--primary); padding-bottom: 50px; }
+
+        /* Navigation */
+        .navbar {
+            background: var(--card-bg); padding: 1rem 2rem; display: flex;
+            justify-content: space-between; align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05); position: sticky; top: 0; z-index: 100;
+        }
+        .logo { font-weight: 800; font-size: 1.5rem; color: var(--accent); letter-spacing: -1px; }
+        .nav-links { list-style: none; display: flex; gap: 20px; }
+        .nav-links a { text-decoration: none; color: var(--primary); font-weight: 600; font-size: 0.9rem; }
+
+        /* Hero / Weather Section */
+        .hero {
+            background: linear-gradient(135deg, #a8c0ff 0%, #3f2b96 100%);
+            color: white; padding: 3rem 1rem; text-align: center;
+            min-height: 500px; display: flex; flex-direction: column;
+            align-items: center; justify-content: center;
+        }
+
+        .weather-badge {
+            background: rgba(255, 255, 255, 0.25);
+            backdrop-filter: blur(8px);
+            padding: 8px 20px;
+            border-radius: 50px;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            border: 1px solid rgba(255,255,255,0.4);
+            animation: slideDown 0.5s ease;
+        }
+
+        .hero h1 { font-size: 2.5rem; margin-bottom: 10px; }
+        .hero p { opacity: 0.9; margin-bottom: 20px; max-width: 600px; }
+
+        .btn-style {
+            background: white; color: var(--accent); border: none; padding: 12px 30px;
+            font-size: 1rem; font-weight: bold; border-radius: 30px; cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .btn-style:hover { transform: translateY(-3px); box-shadow: 0 10px 20px rgba(0,0,0,0.2); }
+
+        /* Recommendation Display */
+        .outfit-display {
+            margin-top: 2rem; display: flex; justify-content: center; gap: 20px; flex-wrap: wrap;
+            min-height: 250px; /* Prevent layout jump */
+        }
+        
+        .outfit-card {
+            background: white; width: 220px; padding: 15px; border-radius: 12px;
+            color: var(--primary); box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            text-align: left; animation: fadeIn 0.6s ease; display: flex; flex-direction: column;
+        }
+
+        .outfit-label { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 1px; color: #888; margin-bottom: 10px; }
+        
+        .outfit-card img {
+            width: 100%; height: 180px; object-fit: contain; /* FakeStoreAPI images need contain */
+            margin-bottom: 10px; align-self: center;
+        }
+
+        .outfit-card h4 { font-size: 0.9rem; margin-bottom: 5px; line-height: 1.3;
+             display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+        }
+        .outfit-card .price { color: var(--accent); font-weight: bold; margin-top: auto; }
+
+        /* Shop Section */
+        main { max-width: 1200px; margin: 3rem auto; padding: 0 20px; }
+        .section-title { font-size: 1.8rem; margin-bottom: 1.5rem; border-bottom: 2px solid #e0e0e0; padding-bottom: 10px; }
+        
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 25px; }
+        
+        .product-card {
+            background: white; border-radius: 10px; padding: 15px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05); transition: transform 0.2s;
+            display: flex; flex-direction: column;
+        }
+        .product-card:hover { transform: translateY(-5px); }
+        .product-card img { width: 100%; height: 200px; object-fit: contain; margin-bottom: 15px; }
+        .product-card h3 { font-size: 0.95rem; margin-bottom: 5px; flex-grow: 1; }
+        .product-card .category { font-size: 0.8rem; color: #999; margin-bottom: 5px; text-transform: capitalize; }
+        .product-card .price { font-size: 1.1rem; font-weight: bold; color: var(--primary); }
+
+        /* Animations */
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes slideDown { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+        
+        /* Mobile */
+        @media (max-width: 600px) {
+            .hero h1 { font-size: 2rem; }
+            .outfit-display { flex-direction: column; align-items: center; }
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="logo">WeatherFit</div>
+        <ul class="nav-links">
+            <li><a href="#recommender">Stylist</a></li>
+            <li><a href="#shop">Shop</a></li>
+        </ul>
+    </nav>
+
+    <header id="recommender" class="hero">
+        
+        <div id="weather-badge" class="weather-badge">
+            <span id="weather-icon">🌍</span>
+            <span id="weather-text">Ready to style</span>
+        </div>
+
+        <h1>Dress for the Weather</h1>
+        <p id="advice-text">Click the button to scan local weather and generate an outfit.</p>
+        
+        <button onclick="getLocationAndStyle()" class="btn-style">Find My Look</button>
+
+        <div id="outfit-container" class="outfit-display">
+            </div>
+    </header>
+
+    <main id="shop">
+        <h2 class="section-title">All Products</h2>
+        <div id="product-grid" class="grid">
+            <p>Loading catalog...</p>
+        </div>
+    </main>
+
+    <script>
+        // --- CONFIGURATION ---
+        const API_URL = 'https://fakestoreapi.com/products';
+        let inventory = [];
+
+        // --- DOM ELEMENTS ---
+        const gridElement = document.getElementById('product-grid');
+        const outfitElement = document.getElementById('outfit-container');
+        const weatherText = document.getElementById('weather-text');
+        const adviceText = document.getElementById('advice-text');
+
+        // --- INITIALIZATION ---
+        window.onload = async () => {
+            await fetchInventory();
+        };
+
+        // 1. Fetch Data from FakeStoreAPI
+        async function fetchInventory() {
+            try {
+                const res = await fetch(API_URL);
+                inventory = await res.json();
+                renderShop(inventory);
+            } catch (err) {
+                gridElement.innerHTML = `<p>Error loading shop data. Please refresh.</p>`;
+                console.error(err);
+            }
+        }
+
+        // 2. Render Main Shop
+        function renderShop(items) {
+            gridElement.innerHTML = items.map(item => `
+                <div class="product-card">
+                    <img src="${item.image}" alt="${item.title}" loading="lazy">
+                    <span class="category">${item.category}</span>
+                    <h3>${item.title.substring(0, 40)}...</h3>
+                    <div class="price">$${item.price}</div>
+                </div>
+            `).join('');
+        }
+
+        // 3. Weather & Location Logic
+        function getLocationAndStyle() {
+            if(!navigator.geolocation) {
+                alert("Geolocation not supported. Showing random outfit.");
+                generateOutfitFallback();
+                return;
+            }
+
+            weatherText.innerText = "Scanning satellites...";
+            
+            navigator.geolocation.getCurrentPosition(
+                // Success
+                async (position) => {
+                    const lat = position.coords.latitude;
+                    const lon = position.coords.longitude;
+                    await fetchWeather(lat, lon);
+                },
+                // Error
+                () => {
+                    alert("Location denied. Generating random style.");
+                    generateOutfitFallback();
+                    weatherText.innerText = "Location Unknown";
+                }
+            );
+        }
+
+        async function fetchWeather(lat, lon) {
+            try {
+                // Open-Meteo is free and needs no key
+                const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current_weather=true`;
+                const res = await fetch(url);
+                const data = await res.json();
+                
+                const temp = data.current_weather.temperature;
+                const code = data.current_weather.weathercode;
+                
+                updateWeatherUI(temp, code);
+                suggestOutfit(temp);
+
+            } catch (err) {
+                console.error(err);
+                generateOutfitFallback();
+            }
+        }
+
+        function updateWeatherUI(temp, code) {
+            // Simple mapping for icons
+            let icon = "☀️"; 
+            if(code > 3) icon = "☁️";
+            if(code > 50) icon = "🌧️";
+            if(code > 70) icon = "❄️";
+
+            weatherText.innerText = `${icon} ${temp}°C`;
+        }
+
+        // 4. Recommendation Logic (The Brains)
+        function suggestOutfit(temp) {
+            if(inventory.length === 0) return;
+
+            outfitElement.innerHTML = '<p style="color:white">Styling...</p>';
+
+            // Separate Inventory
+            // FakeStoreAPI categories: "men's clothing", "women's clothing", "jewelery", "electronics"
+            const clothes = inventory.filter(i => i.category.includes('clothing'));
+            const accessories = inventory.filter(i => i.category === 'jewelery' || i.category.includes('bag')); // 'bag' check is just in case, mostly jewelry
+
+            let weatherKeywords = [];
+            let advice = "";
+
+            // LOGIC
+            if(temp < 15) {
+                // COLD
+                advice = "It's chilly! Use layers.";
+                weatherKeywords = ['jacket', 'coat', 'cotton', 'hoodie']; 
+            } else if (temp >= 15 && temp < 25) {
+                // MILD
+                advice = "Perfect weather for casual wear.";
+                weatherKeywords = ['sleeve', 'casual', 'shirt'];
+            } else {
+                // HOT
+                advice = "It's hot! Stay cool.";
+                weatherKeywords = ['short', 't-shirt', 'slim'];
+            }
+
+            adviceText.innerText = advice;
+
+            // Filter Clothing based on keywords in Title or Description
+            const suitableClothes = clothes.filter(item => {
+                const text = (item.title + " " + item.description).toLowerCase();
+                return weatherKeywords.some(keyword => text.includes(keyword));
+            });
+
+            // Selection
+            const mainPiece = suitableClothes.length > 0 
+                ? getRandom(suitableClothes) 
+                : getRandom(clothes); // Fallback if no keyword match
+
+            const accessory = getRandom(accessories);
+
+            // Render
+            setTimeout(() => {
+                outfitElement.innerHTML = `
+                    ${createOutfitCard(mainPiece, "Apparel")}
+                    ${createOutfitCard(accessory, "Accessory")}
+                `;
+            }, 500);
+        }
+
+        function generateOutfitFallback() {
+            const clothes = inventory.filter(i => i.category.includes('clothing'));
+            const accessories = inventory.filter(i => i.category === 'jewelery');
+            
+            outfitElement.innerHTML = `
+                ${createOutfitCard(getRandom(clothes), "Random Pick")}
+                ${createOutfitCard(getRandom(accessories), "Accessory")}
+            `;
+        }
+
+        // Helper Functions
+        function createOutfitCard(item, label) {
+            if(!item) return '';
+            return `
+                <div class="outfit-card">
+                    <div class="outfit-label">${label}</div>
+                    <img src="${item.image}" alt="outfit item">
+                    <h4>${item.title}</h4>
+                    <div class="price">$${item.price}</div>
+                </div>
+            `;
+        }
+
+        function getRandom(arr) {
+            return arr[Math.floor(Math.random() * arr.length)];
+        }
+
+    </script>
+</body>
+</html>
